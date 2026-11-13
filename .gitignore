@@ -24,9 +24,14 @@ nul
 .env
 .env.local
 *.log
+logs/
 
 # Railway generated files
 .railway/
 .railway.ts
 DEPLOY_GUIDE.md
 INTEGRACION/MODELO_ESPEJO_MYFIT.md
+
+# Credenciales de infraestructura y runbook local (NUNCA commitear)
+.creds.env
+DEPLOY-RUNBOOK.md
