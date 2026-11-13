@@ -4,6 +4,8 @@ dist/
 .git
 .gitignore
 *.md
-*.sql
+# Solo SQL de la raiz. Las migrations de Prisma (prisma/migrations/**/migration.sql)
+# SI deben ir en la imagen: `prisma migrate deploy` las necesita para crear el schema.
+/*.sql
 *.py
 scripts/
