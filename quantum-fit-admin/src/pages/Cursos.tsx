@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
-import { coursesService } from '../services/api';
-import type { Course } from '../types';
+import { coursesService, landingService } from '../services/api';
+import type { Course, LandingContent } from '../types';
 import ImageUpload from '../components/ImageUpload';
+
+const DEFAULT_PRICE = 'Cuota mensual / Pase libre: $50.000 + $1.000 de inscripción\nVálido para socios: +$15.000 precio promocional';
 
 export default function Cursos() {
   const [items, setItems] = useState<Course[]>([]);
@@ -11,14 +13,56 @@ export default function Cursos() {
   const [formData, setFormData] = useState<Partial<Course>>({
     name: '', description: '', imageUrl: '', isActive: true, order: 0,
   });
+  const [priceContent, setPriceContent] = useState<LandingContent | null>(null);
+  const [priceText, setPriceText] = useState(DEFAULT_PRICE);
+  const [savingPrice, setSavingPrice] = useState(false);
 
-  useEffect(() => { loadItems(); }, []);
+  useEffect(() => { loadItems(); loadPrice(); }, []);
 
   const loadItems = async () => {
     try {
       const data = await coursesService.getAll();
       setItems(data);
     } catch { } finally { setLoading(false); }
+  };
+
+  const loadPrice = async () => {
+    try {
+      const contents = await landingService.getContent();
+      const clases = contents.find((c) => c.section === 'clases');
+      if (clases) {
+        setPriceContent(clases);
+        setPriceText(clases.subtitle || DEFAULT_PRICE);
+      } else {
+        setPriceContent(null);
+        setPriceText(DEFAULT_PRICE);
+      }
+    } catch { }
+  };
+
+  const handleSavePrice = async () => {
+    setSavingPrice(true);
+    try {
+      if (priceContent) {
+        const updated = await landingService.updateContent(priceContent.id, { subtitle: priceText });
+        setPriceContent(updated);
+      } else {
+        const created = await landingService.createContent({
+          section: 'clases',
+          title: 'Cursos y Clases',
+          description: 'Descubrí nuestra amplia variedad de disciplinas',
+          subtitle: priceText,
+          isActive: true,
+          order: 0,
+        });
+        setPriceContent(created);
+      }
+      alert('Precio general guardado');
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'Error al guardar el precio');
+    } finally {
+      setSavingPrice(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -71,6 +115,27 @@ export default function Cursos() {
           className="px-4 py-2 bg-white text-black rounded-lg font-medium text-sm hover:bg-gray-200">
           + Nuevo Curso
         </button>
+      </div>
+
+      <div className="bg-dark-100 rounded-lg border border-primary-500/30 p-6 mb-8">
+        <h3 className="text-lg font-semibold text-white mb-1">Precio general de disciplinas</h3>
+        <p className="text-sm text-primary-300 mb-3">Este texto se muestra en la landing (sección Cursos y Clases). Es único para todas las disciplinas.</p>
+        <textarea
+          value={priceText}
+          onChange={(e) => setPriceText(e.target.value)}
+          rows={3}
+          className="w-full bg-dark-200 border border-primary-500/30 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary-500"
+          placeholder="Ej: Cuota mensual / Pase libre: $50.000 + $1.000 de inscripción"
+        />
+        <div className="mt-3 flex justify-end">
+          <button
+            onClick={handleSavePrice}
+            disabled={savingPrice}
+            className="px-4 py-2 bg-white text-black rounded-lg font-medium text-sm hover:bg-gray-200 disabled:opacity-60"
+          >
+            {savingPrice ? 'Guardando...' : 'Guardar precio'}
+          </button>
+        </div>
       </div>
 
       {showForm && (

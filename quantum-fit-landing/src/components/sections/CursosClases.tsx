@@ -34,10 +34,18 @@ export default function CursosClases() {
           </p>
         </ScrollReveal>
 
+        {sectionContent?.subtitle && (
+          <ScrollReveal>
+            <div className="mx-auto mb-12 max-w-2xl rounded-2xl border border-night/10 bg-white px-6 py-4 text-center">
+              <p className="text-sm font-medium text-charcoal whitespace-pre-line">{sectionContent.subtitle}</p>
+            </div>
+          </ScrollReveal>
+        )}
+
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {courses.map((curso, i) => (
             <ScrollReveal key={curso.id} delay={i * 0.05}>
-              <div className="flex h-full flex-col group cursor-pointer overflow-hidden rounded-2xl bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+              <div className="flex h-full flex-col group overflow-hidden rounded-2xl bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
                 {curso.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={curso.imageUrl} alt={curso.name} className="aspect-[4/3] w-full object-cover" />
@@ -46,10 +54,7 @@ export default function CursosClases() {
                 )}
                 <div className="flex flex-1 flex-col p-5">
                   <h3 className="mb-2 text-lg font-semibold text-night">{curso.name}</h3>
-                  <p className="mb-4 flex-1 text-sm leading-relaxed text-charcoal">{curso.description}</p>
-                  <button className="mt-auto text-sm font-medium text-night underline-offset-2 underline transition-colors hover:text-charcoal">
-                    Más Información
-                  </button>
+                  <p className="text-sm leading-relaxed text-charcoal">{curso.description}</p>
                 </div>
               </div>
             </ScrollReveal>
